@@ -1,0 +1,74 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Post {
+  id        String   @id @default(cuid())
+  title     String
+  content   String   @default("")
+  excerpt   String?  // 文章摘要
+  tags      String   @default("[]") // JSON数组存储标签
+  published Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([published, createdAt])
+}
+
+model About {
+  id        String   @id @default(cuid())
+  name      String?  // 姓名
+  bio       String?  // 个人简介
+  avatar    String?  // 头像路径
+  email     String?  // 邮箱
+  location  String?  // 位置
+  website   String?  // 个人网站
+  github    String?  // GitHub
+  twitter   String?  // Twitter
+  linkedin  String?  // LinkedIn
+  skills    String   @default("[]") // JSON数组存储技能
+  content   String   @default("") // Markdown内容
+  updatedAt DateTime @updatedAt
+
+  @@map("about")
+}
+
+model Album {
+  id          String   @id @default(cuid())
+  title       String
+  description String?
+  coverImage  String?  // 封面图片路径
+  published   Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  media       Media[]
+
+  @@index([published, createdAt])
+}
+
+model Media {
+  id          String   @id @default(cuid())
+  albumId     String
+  album       Album    @relation(fields: [albumId], references: [id], onDelete: Cascade)
+  filename    String   // 文件名
+  originalName String  // 原始文件名
+  path        String   // 文件路径
+  type        String   // 'image' 或 'video'
+  mimeType    String   // MIME 类型
+  size        Int      // 文件大小（字节）
+  width       Int?     // 图片宽度
+  height      Int?     // 图片高度
+  duration    Int?     // 视频时长（秒）
+  createdAt   DateTime @default(now())
+
+  @@index([albumId, createdAt])
+}
+
